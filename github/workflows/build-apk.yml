@@ -1,0 +1,41 @@
+name: Build HASAN OLD MESSENGER APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Download & Prepare App Icon
+        run: |
+          mkdir -p app/src/main/res/drawable
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          curl -A "Mozilla/5.0" -fL "https://myalor-hawa.shop/uploads/1797946527_file_00000000052c8211bb8e5235d6bfcf4d.png" -o /tmp/raw_icon
+          convert /tmp/raw_icon -resize 512x512 PNG32:app/src/main/res/drawable/ic_launcher.png
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HASAN-OLD-MESSENGER-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
